@@ -21,7 +21,7 @@ export function InviteComposer({
   const tc = useTranslations("auth");
   const [role, setRole] = useState<"member" | "viewer">("member");
   const [email, setEmail] = useState("");
-  const [msg, setMsg] = useState<{ kind: "ok" | "warn" | "err"; text: string } | null>(null);
+  const [msg, setMsg] = useState<{ kind: "ok" | "warn" | "err"; text: string; url?: string } | null>(null);
   const [pending, start] = useTransition();
 
   function copyLink() {
@@ -33,7 +33,7 @@ export function InviteComposer({
           await navigator.clipboard.writeText(text);
           setMsg({ kind: "ok", text: t("copied") });
         } catch {
-          setMsg({ kind: "warn", text: res.url });
+          setMsg({ kind: "warn", text: t("shareLinkManually"), url: res.url });
         }
       } else setMsg({ kind: "err", text: tc("errorGeneric") });
     });
@@ -51,7 +51,7 @@ export function InviteComposer({
         try {
           await navigator.clipboard.writeText(res.url);
         } catch {}
-        setMsg({ kind: "warn", text: t("emailNotConfigured") });
+        setMsg({ kind: "warn", text: t("emailNotConfigured"), url: res.url });
       }
     });
   }
@@ -122,17 +122,24 @@ export function InviteComposer({
       </div>
 
       {msg && (
-        <p
+        <div
           role={msg.kind === "err" ? "alert" : "status"}
           className={cn(
-            "mt-4 break-all rounded-md p-3 text-[15px] font-medium",
+            "mt-4 break-words rounded-md p-3 text-[15px] font-medium",
             msg.kind === "ok" && "bg-success-soft text-success",
             msg.kind === "warn" && "bg-warning-soft text-warning",
             msg.kind === "err" && "bg-danger/10 text-danger"
           )}
         >
-          {msg.text}
-        </p>
+          <p>{msg.text}</p>
+          {msg.url && (
+            <div className="mt-2">
+              <Label htmlFor="created-invite-url">{t("createdLink")}</Label>
+              <Input id="created-invite-url" readOnly value={msg.url}
+                onFocus={(event) => event.currentTarget.select()} />
+            </div>
+          )}
+        </div>
       )}
     </Card>
   );
