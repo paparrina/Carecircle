@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { MessagesSquare } from "lucide-react";
+import { MessagesSquare, Users } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getTodayDoses, type TodayDose } from "@/lib/meds/queries";
 import { getNextAppointment } from "@/lib/events/queries";
@@ -16,6 +16,7 @@ export default async function HomePage({
 }) {
   const { circleId } = await params;
   const t = await getTranslations("home");
+  const members = await getTranslations("members");
   const tm = await getTranslations("meds");
   const locale = await getLocale();
   const supabase = await createClient();
@@ -71,7 +72,14 @@ export default async function HomePage({
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold text-ink">{t("title")}</h1>
+        <Link href={`/app/${circleId}/members`}
+          className="inline-flex min-h-touch items-center gap-2 rounded-md bg-primary-soft px-3 py-2 text-sm font-semibold text-primary-dark hover:underline">
+          <Users size={18} aria-hidden className="shrink-0" />
+          {members("title")}
+        </Link>
+      </div>
       {(previousPending.length > 0 || overdue.length > 0) && (
         <Card className="border-[#805510] bg-warning-soft">
           <CardTitle className="text-[#805510]">{t("overdueTitle")}</CardTitle>
