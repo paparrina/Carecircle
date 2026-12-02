@@ -39,6 +39,8 @@
     "fullName": "Tu nombre",
     "loginButton": "Entrar",
     "signupButton": "Crear cuenta",
+    "googleDisabled": "Google aún no está habilitado en este entorno. Entra con tu correo y contraseña.",
+    "googleFailed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo o entra con tu correo y contraseña.",
     "google": "Continuar con Google",
     "magicLink": "Enviarme un enlace de acceso",
     "magicLinkHint": "Sin contraseñas: te enviamos un enlace a tu correo y entras con un toque.",

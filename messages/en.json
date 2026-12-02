@@ -39,6 +39,8 @@
     "fullName": "Your name",
     "loginButton": "Sign in",
     "signupButton": "Create account",
+    "googleDisabled": "Google sign-in is not enabled here yet. Use your email and password.",
+    "googleFailed": "Google sign-in failed. Try again or use your email and password.",
     "google": "Continue with Google",
     "magicLink": "Email me a sign-in link",
     "magicLinkHint": "No passwords: we email you a link and you sign in with one tap.",

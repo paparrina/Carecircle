@@ -76,12 +76,23 @@ export async function sendMagicLink(
 }
 
 export async function loginWithGoogle(formData: FormData) {
+  const next = safeNextPath(formData.get("next") as string);
+  const failed = (reason: string) => `/login?${new URLSearchParams({ next, error: reason })}`;
+  const settings = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/settings`, {
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY! },
+    cache: "no-store",
+    signal: AbortSignal.timeout(4000)
+  }).then(async (response) => response.ok
+    ? await response.json() as { external?: { google?: boolean } }
+    : null).catch(() => null);
+  if (settings?.external?.google === false) redirect(failed("googleDisabled"));
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callbackUrl(formData.get("next") as string) }
+    options: { redirectTo: callbackUrl(next) }
   });
-  if (error || !data.url) redirect("/login?error=oauth");
+  if (error || !data.url) redirect(failed("oauth"));
   redirect(data.url);
 }
 

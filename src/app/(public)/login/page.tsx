@@ -24,6 +24,7 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const params = useSearchParams();
   const next = params.get("next") ?? "/app";
+  const googleError = params.get("error");
   const account = useTranslations("accountSettings");
   const [pwState, pwAction, pwPending] = useActionState<AuthState, FormData>(
     loginWithPassword,
@@ -42,6 +43,11 @@ function LoginForm() {
       </h1>
 
       {params.get("accountDeleted") === "1" && <p role="status" className="mb-4 text-success">{account("deleted")}</p>}
+      {(googleError === "googleDisabled" || googleError === "oauth") && (
+        <p role="alert" className="mb-4 text-danger">
+          {t(googleError === "googleDisabled" ? "googleDisabled" : "googleFailed")}
+        </p>
+      )}
       <form action={loginWithGoogle}>
         <input type="hidden" name="next" value={next} />
         <Button type="submit" variant="secondary" size="lg">
