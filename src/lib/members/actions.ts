@@ -178,6 +178,14 @@ export async function removeMember(
   return {};
 }
 
+export async function switchInvitationAccount(token: string) {
+  const next = /^[a-f0-9]{48}$/.test(token) ? `/invite/${token}` : "/app";
+  const supabase = await createClient();
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect(`/login?${new URLSearchParams({ next })}`);
+}
+
 export async function acceptInvitation(token: string) {
   const supabase = await createClient();
   const { data: circleId, error } = await supabase.rpc("accept_invitation", {

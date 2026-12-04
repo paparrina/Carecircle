@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { switchInvitationAccount } from "@/lib/members/actions";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { AcceptInviteButton } from "@/components/members/accept-invite-button";
 
@@ -78,7 +80,19 @@ export default async function InvitePage({
 
           <div className="mt-8 flex flex-col gap-3">
             {user ? (
-              <AcceptInviteButton token={token} />
+              <>
+                {user.email && (
+                  <p className="break-all text-center text-sm text-ink-secondary">
+                    {t("signedInAs", { email: user.email })}
+                  </p>
+                )}
+                {error !== "email_mismatch" && <AcceptInviteButton token={token} />}
+                <form action={switchInvitationAccount.bind(null, token)}>
+                  <Button type="submit" variant={error === "email_mismatch" ? "primary" : "secondary"}>
+                    {t("switchAccount")}
+                  </Button>
+                </form>
+              </>
             ) : (
               <>
                 <p className="text-center text-[16px] text-ink-secondary">

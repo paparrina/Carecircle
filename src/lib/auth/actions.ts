@@ -90,7 +90,10 @@ export async function loginWithGoogle(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: callbackUrl(next) }
+    options: {
+      redirectTo: callbackUrl(next),
+      queryParams: next.startsWith("/invite/") ? { prompt: "select_account" } : undefined
+    }
   });
   if (error || !data.url) redirect(failed("oauth"));
   redirect(data.url);

@@ -359,6 +359,8 @@
     "waMessage": "Hi 👋 I've set up a space to organize {name}'s care: medication, appointments and paperwork in one place. Join here: {url}"
   },
   "invitePage": {
+    "signedInAs": "Signed in as {email}",
+    "switchAccount": "Switch account",
     "title": "CareCircle invitation",
     "text": "{inviter} invites you to join {recipient}'s care circle.",
     "asRole": "You'll join as: {role}",
