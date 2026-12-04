@@ -1,7 +1,7 @@
 {
   "common": {
     "accountTitle": "Mi cuenta",
-    "appName": "CareCircle",
+    "appName": "Acompasa",
     "tagline": "Cuidar juntos, aunque estemos lejos",
     "loading": "Cargando…",
     "save": "Guardar",
@@ -367,7 +367,7 @@
     "confirmEmail": "Confirma primero tu dirección de correo y vuelve a abrir esta invitación.",
     "signedInAs": "Sesión actual: {email}",
     "switchAccount": "Cambiar de cuenta",
-    "title": "Invitación a CareCircle",
+    "title": "Invitación a Acompasa",
     "text": "{inviter} te invita a unirte al círculo de cuidado de {recipient}.",
     "asRole": "Entrarás como: {role}",
     "join": "Unirme al círculo",

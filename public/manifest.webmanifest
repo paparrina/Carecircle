@@ -1,6 +1,6 @@
 {
-  "name": "CareCircle",
-  "short_name": "CareCircle",
+  "name": "Acompasa",
+  "short_name": "Acompasa",
   "description": "Coordinaci\u00f3n familiar del cuidado de personas mayores",
   "start_url": "/app",
   "display": "standalone",

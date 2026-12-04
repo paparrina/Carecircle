@@ -50,7 +50,9 @@ Deno.serve(async (req) => {
 
   const resendKey = Deno.env.get("RESEND_API_KEY");
   if (!resendKey) return new Response("RESEND_API_KEY missing", { status: 503 });
-  const from = Deno.env.get("EMAIL_FROM") ?? "CareCircle <onboarding@resend.dev>";
+  const sender = Deno.env.get("EMAIL_FROM") ?? "onboarding@resend.dev";
+  const address = sender.match(/<([^<>]+)>\s*$/)?.[1] ?? sender;
+  const from = `Acompasa <${address.trim()}>`;
 
   const { data: notifs, error: queryError } = await supabase.rpc("pending_notification_emails");
 
@@ -63,7 +65,7 @@ Deno.serve(async (req) => {
       const { data: u, error: userError } = await supabase.auth.admin.getUserById(n.user_id);
       const email = u?.user?.email;
       if (userError || !email) throw new Error("Missing recipient");
-      const subject = "Tienes un aviso en CareCircle";
+      const subject = "Tienes un aviso en Acompasa";
       const res = await fetch("https://api.resend.com/emails", {
         method: "POST",
         signal: AbortSignal.timeout(10000),
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
           subject,
           html: `<div style="font-family:system-ui;padding:24px">
             <h2 style="color:#1F2933">${subject}</h2>
-            <p style="color:#52606D">Abre CareCircle para ver los detalles.</p></div>`
+            <p style="color:#52606D">Abre Acompasa para ver los detalles.</p></div>`
         })
       });
       if (!res.ok) {

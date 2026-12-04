@@ -6,10 +6,11 @@ import "./globals.css";
 import { SwRegister } from "@/components/shared/sw-register";
 
 export const metadata: Metadata = {
-  title: "CareCircle — Cuidar juntos, aunque estemos lejos",
+  title: "Acompasa — Cuidar juntos, aunque estemos lejos",
   description:
     "Coordinación familiar del cuidado de personas mayores: medicación, citas, documentos y avisos en un solo lugar.",
-  manifest: "/manifest.webmanifest"
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/icons/icon.svg", apple: "/icons/icon-192.png" }
 };
 
 export const viewport: Viewport = {

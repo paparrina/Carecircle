@@ -1,5 +1,5 @@
-// CareCircle service worker — instalación PWA + estáticos + fallback offline
-const CACHE = "carecircle-v1";
+// Acompasa service worker — instalación PWA + estáticos + fallback offline
+const CACHE = "acompasa-v1";
 const PRECACHE = ["/offline.html", "/manifest.webmanifest", "/icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -56,10 +56,10 @@ self.addEventListener("push", (event) => {
   try { payload = event.data?.json(); } catch {}
   const match = typeof payload?.path === "string" &&
     /^\/app\/[a-f0-9-]{36}\/notifications$/.test(payload.path);
-  event.waitUntil(self.registration.showNotification("CareCircle", {
+  event.waitUntil(self.registration.showNotification("Acompasa", {
     body: "Tienes un aviso nuevo. Abre la aplicación para consultarlo.",
     icon: "/icons/icon-192.png",
-    tag: typeof payload?.tag === "string" ? payload.tag : "carecircle",
+    tag: typeof payload?.tag === "string" ? payload.tag : "acompasa",
     data: { path: match ? payload.path : "/app" }
   }));
 });

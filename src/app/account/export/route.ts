@@ -21,5 +21,5 @@ export async function GET() {
     profile: profile.data,
     memberships: memberships.data,
     notificationPreferences: preferences.data ?? { email_enabled: true, push_enabled: false }
-  }, { headers: { ...NO_CACHE, "Content-Disposition": 'attachment; filename="carecircle-account.json"' } });
+  }, { headers: { ...NO_CACHE, "Content-Disposition": 'attachment; filename="acompasa-account.json"' } });
 }
