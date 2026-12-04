@@ -32,6 +32,11 @@
     "privacy": "Privacy and terms (draft, Spanish)"
   },
   "auth": {
+    "inviteSignup": "Use the same email address that received the invitation.",
+    "inviteSignupSuccess": "Check your email and open the confirmation link in this same browser. Then you can accept the invitation.",
+    "inviteWrongEmail": "Use the email address that received the invitation to create your account.",
+    "inviteInvalid": "This invitation is no longer available. Ask the coordinator for a new one.",
+    "callbackFailed": "This link could not complete sign-in. If you already confirmed your email, sign in with your password to return to the invitation.",
     "loginTitle": "Sign in to Cerca",
     "signupTitle": "Create account",
     "email": "Email",
@@ -359,6 +364,7 @@
     "waMessage": "Hi 👋 I've set up a space to organize {name}'s care: medication, appointments and paperwork in one place. Join here: {url}"
   },
   "invitePage": {
+    "confirmEmail": "Confirm your email address and then reopen this invitation.",
     "signedInAs": "Signed in as {email}",
     "switchAccount": "Switch account",
     "title": "CareCircle invitation",

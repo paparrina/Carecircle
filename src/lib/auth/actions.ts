@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema, magicLinkSchema, signupSchema } from "@/lib/validators";
+import { invitationToken } from "@/lib/auth/invitation-path";
 import { safeNextPath } from "@/lib/auth/safe-redirect";
 
 function siteUrl() {
@@ -47,15 +48,30 @@ export async function signup(
   if (!parsed.success) return { error: "generic" };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signUp({
+  const next = safeNextPath(formData.get("next") as string);
+  const token = invitationToken(next);
+  if (token) {
+    const { data: account, error } = await supabase.rpc("check_invitation_account", {
+      p_token: token,
+      p_email: parsed.data.email
+    });
+    if (error) return { error: "generic" };
+    if (account === "invalid") return { error: "inviteInvalid" };
+    if (account === "mismatch") return { error: "inviteWrongEmail" };
+  }
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
       data: { full_name: parsed.data.fullName },
-      emailRedirectTo: callbackUrl(formData.get("next") as string)
+      emailRedirectTo: callbackUrl(next)
     }
   });
   if (error) return { error: "generic" };
+  if (data.session) {
+    revalidatePath("/", "layout");
+    redirect(next);
+  }
   return { message: "signupSuccess" };
 }
 

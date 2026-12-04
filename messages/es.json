@@ -32,6 +32,11 @@
     "privacy": "Privacidad y condiciones (borrador)"
   },
   "auth": {
+    "inviteSignup": "Usa el mismo correo al que enviaron la invitación.",
+    "inviteSignupSuccess": "Comprueba tu correo y abre el enlace de confirmación en este mismo navegador. Después podrás aceptar la invitación.",
+    "inviteWrongEmail": "Usa el correo al que se envió la invitación para crear la cuenta.",
+    "inviteInvalid": "La invitación ya no está disponible. Pide otra a quien coordina el círculo.",
+    "callbackFailed": "No se pudo completar el acceso con ese enlace. Si ya confirmaste tu correo, entra con tu contraseña para volver a la invitación.",
     "loginTitle": "Entrar en Cerca",
     "signupTitle": "Crear cuenta",
     "email": "Correo electrónico",
@@ -359,6 +364,7 @@
     "waMessage": "Hola 👋 He creado un espacio para organizarnos con {name}: medicación, citas y papeles en un solo sitio. Únete aquí: {url}"
   },
   "invitePage": {
+    "confirmEmail": "Confirma primero tu dirección de correo y vuelve a abrir esta invitación.",
     "signedInAs": "Sesión actual: {email}",
     "switchAccount": "Cambiar de cuenta",
     "title": "Invitación a CareCircle",

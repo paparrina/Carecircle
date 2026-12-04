@@ -48,6 +48,9 @@ function LoginForm() {
           {t(googleError === "googleDisabled" ? "googleDisabled" : "googleFailed")}
         </p>
       )}
+      {googleError === "callback" && (
+        <p role="alert" className="mb-4 text-danger">{t("callbackFailed")}</p>
+      )}
       <form action={loginWithGoogle}>
         <input type="hidden" name="next" value={next} />
         <Button type="submit" variant="secondary" size="lg">

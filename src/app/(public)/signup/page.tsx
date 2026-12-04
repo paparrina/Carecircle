@@ -1,5 +1,6 @@
 "use client";
 
+import { invitationToken } from "@/lib/auth/invitation-path";
 import { preserveForm } from "@/lib/preserve-form";
 
 import Image from "next/image";
@@ -16,6 +17,7 @@ import { loginWithGoogle, signup, type AuthState } from "@/lib/auth/actions";
 function SignupForm() {
   const t = useTranslations("auth");
   const next = useSearchParams().get("next") ?? "/app";
+  const joining = !!invitationToken(next);
   const [state, action, pending] = useActionState<AuthState, FormData>(
     signup,
     null
@@ -28,6 +30,7 @@ function SignupForm() {
         {t("signupTitle")}
       </h1>
 
+      {joining && <p className="mb-4 text-sm text-ink-secondary">{t("inviteSignup")}</p>}
       <form action={loginWithGoogle}>
         <input type="hidden" name="next" value={next} />
         <Button type="submit" variant="secondary" size="lg">
@@ -78,12 +81,12 @@ function SignupForm() {
             role="status"
             className="rounded-md bg-success-soft p-3 text-center text-[16px] font-medium text-success"
           >
-            {t("signupSuccess")}
+            {t(joining ? "inviteSignupSuccess" : "signupSuccess")}
           </p>
         )}
         {state?.error && (
           <p role="alert" className="text-[16px] font-medium text-danger">
-            {t("errorGeneric")}
+            {t(state.error === "inviteWrongEmail" || state.error === "inviteInvalid" ? state.error : "errorGeneric")}
           </p>
         )}
         <Button type="submit" size="lg" disabled={pending}>

@@ -28,12 +28,15 @@ export default async function InvitePage({
   const tm = await getTranslations("members");
   const supabase = await createClient();
 
-  const [{ data: info }, { data: auth }] = await Promise.all([
+  const [{ data: info }, { data: auth }, { data: account }] = await Promise.all([
     supabase.rpc("get_invitation_info", { p_token: token }),
-    supabase.auth.getUser()
+    supabase.auth.getUser(),
+    supabase.rpc("check_invitation_account", { p_token: token })
   ]);
   const invite = (info ?? { valid: false }) as InviteInfo;
   const user = auth?.user ?? null;
+  const wrongAccount = account === "mismatch" || (account == null && error === "email_mismatch");
+  const unconfirmed = account === "unconfirmed";
 
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-5 py-10">
@@ -67,10 +70,13 @@ export default async function InvitePage({
             })}
           </p>
 
-          {error === "email_mismatch" && (
+          {wrongAccount && (
             <p role="alert" className="mt-4 text-center text-[15px] font-medium text-danger">
               {t("errorEmailMismatch")}
             </p>
+          )}
+          {unconfirmed && (
+            <p role="alert" className="mt-4 text-center text-sm text-danger">{t("confirmEmail")}</p>
           )}
           {error === "already_used" && (
             <p role="alert" className="mt-4 text-center text-[15px] font-medium text-danger">
@@ -86,9 +92,9 @@ export default async function InvitePage({
                     {t("signedInAs", { email: user.email })}
                   </p>
                 )}
-                {error !== "email_mismatch" && <AcceptInviteButton token={token} />}
+                {!wrongAccount && !unconfirmed && <AcceptInviteButton token={token} />}
                 <form action={switchInvitationAccount.bind(null, token)}>
-                  <Button type="submit" variant={error === "email_mismatch" ? "primary" : "secondary"}>
+                  <Button type="submit" variant={wrongAccount ? "primary" : "secondary"}>
                     {t("switchAccount")}
                   </Button>
                 </form>
