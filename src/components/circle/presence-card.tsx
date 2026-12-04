@@ -9,7 +9,7 @@ import { updateCirclePresence, type CircleCoordinates } from "@/lib/circle/prese
 import type { CirclePresence } from "@/lib/circle/presence";
 
 type Intent = "wellbeing" | "location" | "stop";
-type Feedback = Intent | "generic" | "denied" | "unavailable";
+type Feedback = Intent | "generic" | "denied" | "unavailable" | "timeout";
 
 export function PresenceCard({ circleId, viewerId, entries, serverTime }: {
   circleId: string;
@@ -60,14 +60,15 @@ export function PresenceCard({ circleId, viewerId, entries, serverTime }: {
         void save("location", { latitude, longitude, accuracy });
       },
       ({ code }) => {
-        setFeedback(code === 1 ? "denied" : "unavailable");
+        setFeedback(code === 1 ? "denied" : code === 3 ? "timeout" : "unavailable");
         setPending(null);
       },
-      { maximumAge: 0, timeout: 15_000, enableHighAccuracy: true }
+      { maximumAge: 0, timeout: 20_000, enableHighAccuracy: false }
     );
   }
 
-  const isError = feedback === "generic" || feedback === "denied" || feedback === "unavailable";
+  const locationError = feedback === "denied" || feedback === "unavailable" || feedback === "timeout";
+  const isError = feedback === "generic" || locationError;
 
   return (
     <Card>
@@ -92,6 +93,7 @@ export function PresenceCard({ circleId, viewerId, entries, serverTime }: {
           {t(feedback)}
         </p>
       )}
+      {locationError && <p className="mt-2 text-sm text-ink-secondary">{t("manualFallback")}</p>}
       {visible.length > 0 && (
         <ul className="mt-3 divide-y divide-line border-t border-line">
           {visible.map((row) => (
