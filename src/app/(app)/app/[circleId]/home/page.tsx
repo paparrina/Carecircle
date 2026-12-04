@@ -7,6 +7,8 @@ import { getNextAppointment } from "@/lib/events/queries";
 import { lastNDates, nextOccurrence, timeInCircleTZ } from "@/lib/dates";
 import { DATE_ICON } from "@/components/circle/important-dates";
 import { Card, CardTitle } from "@/components/ui/card";
+import { PresenceCard } from "@/components/circle/presence-card";
+import { getCirclePresence } from "@/lib/circle/presence";
 import { EmptyState } from "@/components/shared/empty-state";
 
 export default async function HomePage({
@@ -24,7 +26,7 @@ export default async function HomePage({
   const now = new Date().toISOString();
   const [yesterday, today] = lastNDates(2);
   const currentTime = timeInCircleTZ(now);
-  const [{ doses }, previous, appointment, { data: lastPost }, { data: impDates }] = await Promise.all([
+  const [{ doses }, previous, appointment, { data: lastPost }, { data: impDates }, presence] = await Promise.all([
     getTodayDoses(circleId, today),
     getTodayDoses(circleId, yesterday),
     getNextAppointment(circleId, now),
@@ -38,7 +40,8 @@ export default async function HomePage({
     supabase
       .from("important_dates")
       .select("id, title, date, type, recurring")
-      .eq("circle_id", circleId)
+      .eq("circle_id", circleId),
+    getCirclePresence(circleId)
   ]);
   const settings = await getTranslations("accountSettings");
   const onboarding = await getTranslations("onboarding");
@@ -98,6 +101,8 @@ export default async function HomePage({
           ))}
         </Card>
       )}
+
+      {presence && <PresenceCard circleId={circleId} {...presence} serverTime={Date.parse(now)} />}
 
       <Card>
         <CardTitle>{t("nextDoseTitle")}</CardTitle>

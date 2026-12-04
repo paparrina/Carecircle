@@ -503,5 +503,25 @@
     "step3": "Invite a family member",
     "step4": "Upload a document",
     "dismiss": "Hide"
+  },
+  "circlePresence": {
+    "title": "Wellbeing and location",
+    "privacy": "Circle members can see your check-in for 24 hours. If you choose to share your location, they can see that position for one hour.",
+    "wellbeingButton": "I’m okay",
+    "locationButton": "Share my location",
+    "sending": "Sending…",
+    "locating": "Finding your location…",
+    "stopButton": "Stop sharing location",
+    "wellbeing": "Your check-in is visible on the circle home page.",
+    "location": "Location shared for one hour. You can stop sharing sooner.",
+    "stop": "You stopped sharing your location.",
+    "generic": "The change couldn’t be saved. Try again.",
+    "denied": "Location permission is off. You can enable it in your browser settings.",
+    "unavailable": "We couldn’t get your location. Check that location is enabled and try again.",
+    "reportedWellbeing": "{name} checked in as okay",
+    "reportedLocation": "{name} shared their location",
+    "member": "A member",
+    "accuracy": "Accuracy of about {meters, number} m",
+    "map": "Open in Google Maps"
   }
 }
