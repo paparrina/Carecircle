@@ -17,7 +17,7 @@ export default async function EditMedPage({
     supabase
       .from("medications")
       .select(
-        "name, dosage, instructions, assigned_to, medication_schedules(time_of_day, days_of_week)"
+        "name, dosage, instructions, assigned_to, assigned_by_weekday, medication_schedules(time_of_day, days_of_week)"
       )
       .eq("id", medId)
       .eq("circle_id", circleId)
@@ -47,7 +47,9 @@ export default async function EditMedPage({
           .map((s) => (s.time_of_day as string).slice(0, 5))
           .sort(),
         days: (schedules[0]?.days_of_week as number[]) ?? [1, 2, 3, 4, 5, 6, 7],
-        assignedTo: med.assigned_to ?? ""
+        assignedTo: members?.some((member) => member.user_id === med.assigned_to) ? med.assigned_to : "",
+        weekly: Object.fromEntries(Object.entries(med.assigned_by_weekday as Record<string, string>)
+          .map(([day, id]) => [day, members?.some((member) => member.user_id === id) ? id : ""]))
       }}
       members={(members ?? []).map((m) => {
         const p = Array.isArray(m.profiles) ? m.profiles[0] : m.profiles;

@@ -8,6 +8,11 @@ import { doseLogSchema, medicationSchema } from "@/lib/validators";
 export type MedFormState = { error?: string } | null;
 
 function parseMedForm(formData: FormData) {
+  const weekly = Object.fromEntries(
+    Array.from({ length: 7 }, (_, index) => String(index + 1))
+      .filter((day) => formData.has(`assigned-${day}`))
+      .map((day) => [day, formData.get(`assigned-${day}`)])
+  );
   return medicationSchema.safeParse({
     circleId: formData.get("circleId"),
     name: formData.get("name"),
@@ -15,7 +20,8 @@ function parseMedForm(formData: FormData) {
     instructions: formData.get("instructions") ?? "",
     times: formData.getAll("times").map(String),
     days: formData.getAll("days").map((d) => Number(d)),
-    assignedTo: formData.get("assignedTo") ?? ""
+    assignedTo: formData.get("assignedTo") ?? "",
+    weekly
   });
 }
 
@@ -28,7 +34,7 @@ async function saveMedication(
   const d = parsed.data;
 
   const supabase = await createClient();
-  const { data: savedId, error } = await supabase.rpc("save_medication_with_schedules", {
+  const { data: savedId, error } = await supabase.rpc("save_medication_with_weekly_assignments", {
     p_circle_id: d.circleId,
     p_medication_id: medicationId,
     p_name: d.name,
@@ -36,7 +42,8 @@ async function saveMedication(
     p_instructions: d.instructions || null,
     p_assigned_to: d.assignedTo || null,
     p_times: d.times,
-    p_days: d.days
+    p_days: d.days,
+    p_weekly: d.weekly
   });
   if (error || !savedId) return { error: "generic" };
 

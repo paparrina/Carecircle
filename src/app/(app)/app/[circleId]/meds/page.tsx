@@ -110,7 +110,7 @@ export default async function MedsPage({
   const { data: meds } = await supabase
     .from("medications")
     .select(
-      "id, name, dosage, instructions, active, archived_at, assigned:assigned_to(full_name), medication_schedules(time_of_day)"
+      "id, name, dosage, instructions, active, archived_at, assigned_by_weekday, assigned:assigned_to(full_name), medication_schedules(time_of_day)"
     )
     .eq("circle_id", circleId)
     .is("medication_schedules.retired_at", null)
@@ -168,7 +168,9 @@ export default async function MedsPage({
                           {x}
                         </span>
                       ))}
-                      {assigned?.full_name && (
+                      {Object.keys(m.assigned_by_weekday).length > 0 ? (
+                        <span className="ml-1 text-sm text-ink-secondary">{t("form.weeklyTitle")}</span>
+                      ) : assigned?.full_name && (
                         <span className="ml-1 inline-flex items-center gap-1 text-[14px] text-ink-secondary">
                           <User size={16} /> {assigned.full_name.split(" ")[0]}
                         </span>

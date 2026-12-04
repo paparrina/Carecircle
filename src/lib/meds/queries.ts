@@ -1,3 +1,5 @@
+import { assignedMemberForDay } from "./weekly-assignment";
+import { getMembers } from "@/lib/circle/queries";
 import { createClient } from "@/lib/supabase/server";
 import { madridToUTC, todayInCircleTZ, weekdayInCircleTZ } from "@/lib/dates";
 
@@ -28,12 +30,13 @@ export async function getTodayDoses(circleId: string, requestedDate?: string): P
 
   const [
     { data: meds, error: medsErr },
-    { data: logs, error: logsErr }
+    { data: logs, error: logsErr },
+    members
   ] = await Promise.all([
     supabase
       .from("medications")
       .select(
-        "id, name, dosage, instructions, active, archived_at, created_at, assigned:assigned_to(full_name), medication_schedules(id, time_of_day, days_of_week, effective_at, retired_at)"
+        "id, name, dosage, instructions, active, archived_at, created_at, assigned_to, assigned_by_weekday, medication_schedules(id, time_of_day, days_of_week, effective_at, retired_at)"
       )
       .eq("circle_id", circleId)
       .or("active.eq.true,archived_at.not.is.null"),
@@ -41,7 +44,8 @@ export async function getTodayDoses(circleId: string, requestedDate?: string): P
       .from("medication_logs")
       .select("id, schedule_id, status, logged_at, by:logged_by(full_name)")
       .eq("circle_id", circleId)
-      .eq("due_date", date)
+      .eq("due_date", date),
+    getMembers(circleId)
   ]);
 
   // No tratar un fallo de lectura como "sin tomas registradas": eso haría parecer
@@ -64,9 +68,10 @@ export async function getTodayDoses(circleId: string, requestedDate?: string): P
     })
   );
 
+  const memberNames = new Map(members.map(({ id, name }) => [id, name]));
   const doses: TodayDose[] = [];
   for (const m of meds ?? []) {
-    const assigned = Array.isArray(m.assigned) ? m.assigned[0] : m.assigned;
+    const assigned = assignedMemberForDay(m.assigned_by_weekday, m.assigned_to, weekday);
     for (const s of m.medication_schedules ?? []) {
       if (!(s.days_of_week as number[]).includes(weekday)) continue;
       const due = Date.parse(madridToUTC(date, s.time_of_day.slice(0, 5)));
@@ -84,7 +89,7 @@ export async function getTodayDoses(circleId: string, requestedDate?: string): P
         name: m.name,
         dosage: m.dosage,
         instructions: m.instructions,
-        assignedName: assigned?.full_name?.split(" ")[0] ?? null,
+        assignedName: assigned ? memberNames.get(assigned) || null : null,
         log
       });
     }

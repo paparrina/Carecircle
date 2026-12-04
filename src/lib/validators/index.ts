@@ -39,7 +39,8 @@ export const medicationSchema = z.object({
   instructions: z.string().trim().max(200).optional().or(z.literal("")),
   times: z.array(z.string().regex(timeRe)).min(1).max(8),
   days: z.array(z.number().int().min(1).max(7)).min(1).max(7),
-  assignedTo: z.string().uuid().optional().or(z.literal(""))
+  assignedTo: z.string().uuid().optional().or(z.literal("")),
+  weekly: z.record(z.string().regex(/^[1-7]$/), z.string().uuid().or(z.literal(""))).default({})
 });
 
 export const doseLogSchema = z.object({

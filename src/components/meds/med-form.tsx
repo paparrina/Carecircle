@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { MedFormState } from "@/lib/meds/actions";
+import type { WeeklyAssignment } from "@/lib/meds/weekly-assignment";
 import { cn } from "@/lib/utils";
 
 export type Member = { id: string; name: string };
@@ -19,6 +20,7 @@ export type MedFormValues = {
   times: string[];
   days: number[];
   assignedTo: string;
+  weekly: WeeklyAssignment;
 };
 
 const PRESETS: { key: "morning" | "midday" | "night"; time: string }[] = [
@@ -51,6 +53,7 @@ export function MedForm({
     initial?.days ?? [1, 2, 3, 4, 5, 6, 7]
   );
   const [assignedTo, setAssignedTo] = useState(initial?.assignedTo ?? "");
+  const [weekly, setWeekly] = useState<WeeklyAssignment>(initial?.weekly ?? {});
   const [customTime, setCustomTime] = useState("");
   const [stepError, setStepError] = useState<string | null>(null);
   const [state, formAction, pending] = useActionState<MedFormState, FormData>(
@@ -58,7 +61,7 @@ export function MedForm({
     null
   );
 
-  const dayInitials = t("dayInitials").split(",");
+  const dayNames = t("dayNames").split(",");
 
   function toggleTime(time: string) {
     setStepError(null);
@@ -95,6 +98,9 @@ export function MedForm({
       <input type="hidden" name="dosage" value={dosage} />
       <input type="hidden" name="instructions" value={instructions} />
       <input type="hidden" name="assignedTo" value={assignedTo} />
+      {days.filter((day) => weekly[day] !== undefined).map((day) => (
+        <input key={day} type="hidden" name={`assigned-${day}`} value={weekly[day]} />
+      ))}
 
       <div>
         <p className="text-[14px] font-semibold uppercase tracking-wide text-primary">
@@ -210,13 +216,14 @@ export function MedForm({
           <div>
             <Label>{t("daysTitle")}</Label>
             <div className="flex gap-1.5">
-              {dayInitials.map((ini, idx) => {
+              {dayNames.map((dayName, idx) => {
                 const d = idx + 1;
                 return (
                   <button
                     key={d}
                     type="button"
                     aria-pressed={days.includes(d)}
+                    aria-label={dayName}
                     onClick={() => toggleDay(d)}
                     className={cn(
                       "h-12 flex-1 rounded-md border text-[16px] font-semibold",
@@ -225,7 +232,7 @@ export function MedForm({
                         : "border-line bg-surface text-ink-secondary"
                     )}
                   >
-                    {ini}
+                    {dayName.slice(0, 3)}
                   </button>
                 );
               })}
@@ -256,38 +263,38 @@ export function MedForm({
 
       {step === 3 && (
         <>
-          <div>
-            <Label>{t("whoTitle")}</Label>
-            <div className="flex flex-col gap-2">
-              <button
-                type="button"
-                onClick={() => setAssignedTo("")}
-                className={cn(
-                  "min-h-touch rounded-md border px-4 text-left text-[17px]",
-                  assignedTo === ""
-                    ? "border-primary bg-primary-soft font-medium text-primary-dark"
-                    : "border-line bg-surface text-ink"
-                )}
-              >
-                {t("nobody")}
-              </button>
-              {members.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setAssignedTo(m.id)}
-                  className={cn(
-                    "min-h-touch rounded-md border px-4 text-left text-[17px]",
-                    assignedTo === m.id
-                      ? "border-primary bg-primary-soft font-medium text-primary-dark"
-                      : "border-line bg-surface text-ink"
-                  )}
-                >
-                  {m.name}
-                </button>
-              ))}
+          <fieldset className="space-y-3">
+            <legend className="text-lg font-semibold">{t("whoTitle")}</legend>
+            <p className="text-sm text-ink-secondary">{t("weeklyHelp")}</p>
+            <div className="rounded-md border border-line bg-surface p-3">
+              <Label htmlFor="assignee-default">{t("defaultAssignee")}</Label>
+              <select id="assignee-default" value={assignedTo} onChange={(event) => setAssignedTo(event.target.value)}
+                className="mt-1 min-h-touch w-full rounded-md border border-line bg-surface px-3 text-base">
+                <option value="">{t("nobody")}</option>
+                {members.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
             </div>
-          </div>
+            {days.map((day) => (
+              <div key={day} className="rounded-md border border-line bg-surface p-3">
+                <Label htmlFor={`assignee-${day}`}>{dayNames[day - 1]}</Label>
+                <select id={`assignee-${day}`} value={weekly[day] ?? "default"}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    setWeekly((previous) => {
+                      const next = { ...previous };
+                      if (value === "default") delete next[day];
+                      else next[day] = value;
+                      return next;
+                    });
+                  }}
+                  className="mt-1 min-h-touch w-full rounded-md border border-line bg-surface px-3 text-base">
+                  <option value="default">{t("useDefaultAssignee")}</option>
+                  <option value="">{t("nobody")}</option>
+                  {members.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+                </select>
+              </div>
+            ))}
+          </fieldset>
 
           {state?.error && (
             <p role="alert" className="text-[16px] font-medium text-danger">

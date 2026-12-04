@@ -1,4 +1,4 @@
--- Run with migrations through 0019. The fixtures are rolled back.
+-- Run with migrations through 0023. The fixtures are rolled back.
 begin;
 
 insert into auth.users (id, email) values
@@ -91,6 +91,29 @@ begin
     where dedup_key like 'med:00000000-0000-0000-0000-000000000067:2026-04-06:%') then
     raise exception 'An already logged dose produced a reminder or escalation';
   end if;
+end $$;
+
+-- Exercise an explicit Sunday override and a rejected non-member assignment.
+update public.medications
+  set assigned_by_weekday = '{"7":"00000000-0000-0000-0000-000000000061"}'
+  where id = '00000000-0000-0000-0000-000000000064';
+do $$
+begin
+  perform carecircle_private.run_medication_reminder_sweep('2026-04-12 00:25+00');
+  if (select count(*) from public.notifications where dedup_key like
+      'med:00000000-0000-0000-0000-000000000065:2026-04-12:45:%') <> 1
+    or not exists (select 1 from public.notifications where dedup_key =
+      'med:00000000-0000-0000-0000-000000000065:2026-04-12:45:00000000-0000-0000-0000-000000000061')
+  then raise exception 'Weekly override did not select the Sunday caregiver'; end if;
+
+  begin
+    update public.medications
+      set assigned_by_weekday = '{"7":"00000000-0000-0000-0000-000000000099"}'
+      where id = '00000000-0000-0000-0000-000000000064';
+    raise exception 'Non-member assignment unexpectedly succeeded';
+  exception when raise_exception then
+    if sqlerrm <> 'invalid_weekly_assignments' then raise; end if;
+  end;
 end $$;
 
 rollback;

@@ -1,3 +1,5 @@
+import { getMembers } from "@/lib/circle/queries";
+import { assignedMemberForDay } from "@/lib/meds/weekly-assignment";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -18,11 +20,11 @@ export default async function MedDetailPage({
   const locale = await getLocale();
   const supabase = await createClient();
 
-  const [{ data: med }, { data: membership }] = await Promise.all([
+  const [{ data: med }, { data: membership }, members] = await Promise.all([
     supabase
       .from("medications")
       .select(
-        "id, name, dosage, instructions, active, archived_at, created_at, assigned:assigned_to(full_name), medication_schedules(id, time_of_day, days_of_week, effective_at, retired_at)"
+        "id, name, dosage, instructions, active, archived_at, created_at, assigned_to, assigned_by_weekday, medication_schedules(id, time_of_day, days_of_week, effective_at, retired_at)"
       )
       .eq("id", medId)
       .eq("circle_id", circleId)
@@ -34,7 +36,8 @@ export default async function MedDetailPage({
         .eq("circle_id", circleId)
         .eq("user_id", user?.id ?? "")
         .maybeSingle()
-    )
+    ),
+    getMembers(circleId)
   ]);
   if (!med) notFound();
   const canEdit =
@@ -60,10 +63,11 @@ export default async function MedDetailPage({
 
   const versions = med.medication_schedules ?? [];
   const schedules = versions.filter((schedule) => !schedule.retired_at);
-  const assigned = Array.isArray(med.assigned) ? med.assigned[0] : med.assigned;
-  const dayInitials = (await getTranslations("meds.form"))("dayInitials").split(
-    ","
-  );
+  const form = await getTranslations("meds.form");
+  const dayInitials = form("dayInitials").split(",");
+  const dayNames = form("dayNames").split(",");
+  const scheduleDays = [...new Set(schedules.flatMap((schedule) => schedule.days_of_week as number[]))].sort();
+  const memberNames = new Map(members.map(({ id, name }) => [id, name]));
 
   // Adherencia por día: verde = todas registradas, ámbar = parcial, gris = ninguna/sin tomas
   const dots = days7.map((date) => {
@@ -109,11 +113,6 @@ export default async function MedDetailPage({
               {med.instructions}
             </p>
           )}
-          {assigned?.full_name && (
-            <p className="mt-1 text-[16px] font-medium text-primary-dark">
-              {t("responsible", { name: assigned.full_name.split(" ")[0] })}
-            </p>
-          )}
         </div>
         {canEdit && !med.archived_at && (
           <Link
@@ -124,6 +123,23 @@ export default async function MedDetailPage({
           </Link>
         )}
       </div>
+
+      {scheduleDays.length > 0 && (
+        <Card>
+          <h2 className="font-semibold">{form("weeklyTitle")}</h2>
+          <dl className="mt-2 grid gap-2 sm:grid-cols-2">
+            {scheduleDays.map((day) => {
+              const person = assignedMemberForDay(med.assigned_by_weekday, med.assigned_to, day);
+              return (
+                <div key={day} className="rounded-md bg-primary-soft px-3 py-2">
+                  <dt className="text-sm font-semibold">{dayNames[day - 1]}</dt>
+                  <dd className="break-words text-sm text-ink-secondary">{memberNames.get(person ?? "") || form("nobody")}</dd>
+                </div>
+              );
+            })}
+          </dl>
+        </Card>
+      )}
 
       <Card>
         <CardTitle>{t("schedules")}</CardTitle>
